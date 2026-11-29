@@ -137,6 +137,82 @@ resource "cosmo_organization_group" "test" {
 	}
 }
 
+// Every role Cosmo has, including subgraph-check-approver, is accepted, and the subgraph roles can be
+// limited with resources. Only plans, so it needs no Cosmo instance.
+func TestOrganizationGroupSubgraphRolesPlan(t *testing.T) {
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: acceptance.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: planOnlyProvider + `
+resource "cosmo_organization_group" "test" {
+  name  = "subgraph-team"
+  rules = [
+    { role = "subgraph-publisher", resources = ["22222222-2222-4222-8222-222222222222"] },
+    { role = "subgraph-check-approver", resources = ["22222222-2222-4222-8222-222222222222"] },
+  ]
+}
+`,
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+			},
+		},
+	})
+}
+
+// Requires a Cosmo organization with the RBAC feature enabled. Limits roles to one subgraph with
+// the subgraph's target_id.
+func TestAccOrganizationGroupSubgraphTargetRule(t *testing.T) {
+	name := acctest.RandomWithPrefix("test-group")
+	namespace := acctest.RandomWithPrefix("test-namespace")
+	subgraph := acctest.RandomWithPrefix("test-subgraph")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acceptance.TestAccPreCheck(t) },
+		ProtoV6ProviderFactories: acceptance.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+resource "cosmo_namespace" "test" {
+  name = %q
+}
+
+resource "cosmo_subgraph" "test" {
+  name        = %q
+  namespace   = cosmo_namespace.test.name
+  routing_url = "https://subgraph-example.com"
+}
+
+resource "cosmo_organization_group" "test" {
+  name = %q
+  rules = [
+    { role = "subgraph-publisher", resources = [cosmo_subgraph.test.target_id] },
+    { role = "subgraph-check-approver", resources = [cosmo_subgraph.test.target_id] },
+  ]
+}
+`, namespace, subgraph, name),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("cosmo_organization_group.test", "rules.#", "2"),
+					resource.TestCheckTypeSetElemNestedAttrs("cosmo_organization_group.test", "rules.*", map[string]string{
+						"role":        "subgraph-publisher",
+						"resources.#": "1",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs("cosmo_organization_group.test", "rules.*", map[string]string{
+						"role":        "subgraph-check-approver",
+						"resources.#": "1",
+					}),
+					resource.TestCheckTypeSetElemAttrPair("cosmo_organization_group.test", "rules.*.resources.*", "cosmo_subgraph.test", "target_id"),
+				),
+			},
+			{
+				ResourceName:      "cosmo_organization_group.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 // testAccOrganizationGroupConfig always grants organization-viewer; when namespace is
 // set it also creates that namespace and grants namespace-admin on it.
 func testAccOrganizationGroupConfig(name, description, namespace string) string {
