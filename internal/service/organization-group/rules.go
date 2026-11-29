@@ -26,6 +26,7 @@ const (
 	RoleSubgraphPublisher         = "subgraph-publisher"
 	RoleSubgraphChecker           = "subgraph-checker"
 	RoleSubgraphViewer            = "subgraph-viewer"
+	RoleSubgraphCheckApprover     = "subgraph-check-approver"
 )
 
 var validRoles = []string{
@@ -41,6 +42,7 @@ var validRoles = []string{
 	RoleSubgraphPublisher,
 	RoleSubgraphChecker,
 	RoleSubgraphViewer,
+	RoleSubgraphCheckApprover,
 }
 
 // organizationWideRoles apply to the whole organization; the control plane

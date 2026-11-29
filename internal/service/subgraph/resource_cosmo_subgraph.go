@@ -27,6 +27,7 @@ type SubgraphResource struct {
 
 type SubgraphResourceModel struct {
 	Id                   types.String `tfsdk:"id"`
+	TargetId             types.String `tfsdk:"target_id"`
 	Name                 types.String `tfsdk:"name"`
 	Namespace            types.String `tfsdk:"namespace"`
 	RoutingURL           types.String `tfsdk:"routing_url"`
@@ -78,6 +79,13 @@ For more information on subgraphs, please refer to the [Cosmo Documentation](htt
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "The unique identifier of the subgraph resource.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
+			"target_id": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The target ID of the subgraph (not the same as `id`). Use it in a `cosmo_organization_group` rule's `resources` to limit a role to this subgraph.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -186,6 +194,7 @@ func (r *SubgraphResource) Create(ctx context.Context, req resource.CreateReques
 	}
 
 	data.Id = types.StringValue(subgraph.GetId())
+	data.TargetId = types.StringValue(subgraph.GetTargetId())
 	data.Name = types.StringValue(subgraph.GetName())
 	data.Namespace = types.StringValue(subgraph.GetNamespace())
 	data.RoutingURL = types.StringValue(subgraph.GetRoutingURL())
@@ -287,6 +296,7 @@ func (r *SubgraphResource) Read(ctx context.Context, req resource.ReadRequest, r
 	resp.Diagnostics.Append(diags...)
 
 	data.Id = types.StringValue(subgraph.GetId())
+	data.TargetId = types.StringValue(subgraph.GetTargetId())
 	data.Name = types.StringValue(subgraph.GetName())
 	data.Namespace = types.StringValue(subgraph.GetNamespace())
 	data.RoutingURL = types.StringValue(subgraph.GetRoutingURL())
@@ -438,6 +448,7 @@ func (r *SubgraphResource) Update(ctx context.Context, req resource.UpdateReques
 	resp.Diagnostics.Append(diags...)
 
 	data.Id = types.StringValue(subgraph.GetId())
+	data.TargetId = types.StringValue(subgraph.GetTargetId())
 	data.Name = types.StringValue(subgraph.GetName())
 	data.Namespace = types.StringValue(subgraph.GetNamespace())
 	data.RoutingURL = types.StringValue(subgraph.GetRoutingURL())

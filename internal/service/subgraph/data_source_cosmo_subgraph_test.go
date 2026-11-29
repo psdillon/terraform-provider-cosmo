@@ -26,6 +26,9 @@ func TestAccSubgraphDataSource(t *testing.T) {
 				Config: testAccSubgraphDataSourceConfig(namespace, federatedGraphName, federatedGraphRoutingURL, subgraphName, subgraphRoutingURL, subgraphSchema),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("data.cosmo_subgraph.test", "name", subgraphName),
+					resource.TestCheckResourceAttrPair("data.cosmo_subgraph.test", "id", "cosmo_subgraph.test", "id"),
+					resource.TestCheckResourceAttrPair("data.cosmo_subgraph.test", "target_id", "cosmo_subgraph.test", "target_id"),
+					testCheckTargetID("data.cosmo_subgraph.test"),
 					resource.TestCheckResourceAttr("data.cosmo_subgraph.test", "namespace", namespace),
 					resource.TestCheckResourceAttr("data.cosmo_subgraph.test", "routing_url", subgraphRoutingURL),
 					resource.TestCheckResourceAttr("data.cosmo_subgraph.test", "labels.team", "backend"),
@@ -45,6 +48,9 @@ func TestAccSubgraphDataSource(t *testing.T) {
 				Config: testAccSubgraphDataSourceConfigWithoutSchema(namespace, federatedGraphName, federatedGraphRoutingURL, subgraphName, subgraphRoutingURL),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("data.cosmo_subgraph.test", "name", subgraphName),
+					resource.TestCheckResourceAttrPair("data.cosmo_subgraph.test", "id", "cosmo_subgraph.test", "id"),
+					resource.TestCheckResourceAttrPair("data.cosmo_subgraph.test", "target_id", "cosmo_subgraph.test", "target_id"),
+					testCheckTargetID("data.cosmo_subgraph.test"),
 					resource.TestCheckResourceAttr("data.cosmo_subgraph.test", "namespace", namespace),
 					resource.TestCheckResourceAttr("data.cosmo_subgraph.test", "routing_url", subgraphRoutingURL),
 					resource.TestCheckResourceAttr("data.cosmo_subgraph.test", "labels.team", "backend"),
