@@ -39,4 +39,5 @@ data "cosmo_subgraph" "test" {
 - `schema` (String) The schema for the subgraph.
 - `subscription_protocol` (String) The subscription protocol for the subgraph.
 - `subscription_url` (String) The subscription URL for the subgraph.
+- `target_id` (String) The target ID of the subgraph (not the same as `id`). Use it in a `cosmo_organization_group` rule's `resources` to limit a role to this subgraph.
 - `websocket_subprotocol` (String) The websocket subprotocol for the subgraph.

@@ -42,12 +42,14 @@ func TestAccSubgraphResource(t *testing.T) {
 					resource.TestCheckResourceAttr("cosmo_subgraph.test", "subscription_protocol", api.GraphQLSubscriptionProtocolWS),
 					resource.TestCheckResourceAttr("cosmo_subgraph.test", "websocket_subprotocol", api.GraphQLWebsocketSubprotocolDefault),
 					resource.TestCheckResourceAttr("cosmo_subgraph.test", "readme", readme),
+					testCheckTargetID("cosmo_subgraph.test"),
 				),
 			},
 			{
 				Config: testAccSubgraphResourceConfig(namespace, federatedGraphName, federatedGraphRoutingURL, subgraphName, updatedRoutingURL, subgraphSchema, readme),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("cosmo_subgraph.test", "routing_url", updatedRoutingURL),
+					testCheckTargetID("cosmo_subgraph.test"),
 				),
 			},
 			{

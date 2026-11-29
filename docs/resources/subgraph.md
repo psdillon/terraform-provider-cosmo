@@ -48,6 +48,7 @@ resource "cosmo_subgraph" "test" {
 ### Read-Only
 
 - `id` (String) The unique identifier of the subgraph resource.
+- `target_id` (String) The target ID of the subgraph (not the same as `id`). Use it in a `cosmo_organization_group` rule's `resources` to limit a role to this subgraph.
 
 ## Import
 

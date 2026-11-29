@@ -27,6 +27,7 @@ type SubgraphDataSource struct {
 
 type SubgraphDataSourceModel struct {
 	Id                   types.String `tfsdk:"id"`
+	TargetId             types.String `tfsdk:"target_id"`
 	Name                 types.String `tfsdk:"name"`
 	Namespace            types.String `tfsdk:"namespace"`
 	RoutingUrl           types.String `tfsdk:"routing_url"`
@@ -52,6 +53,10 @@ func (d *SubgraphDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "The unique identifier of the subgraph resource.",
+			},
+			"target_id": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: "The target ID of the subgraph (not the same as `id`). Use it in a `cosmo_organization_group` rule's `resources` to limit a role to this subgraph.",
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -170,7 +175,8 @@ func (d *SubgraphDataSource) Read(ctx context.Context, req datasource.ReadReques
 		return
 	}
 
-	data.Id = types.StringValue(subgraph.GetBaseSubgraphId())
+	data.Id = types.StringValue(subgraph.GetId())
+	data.TargetId = types.StringValue(subgraph.GetTargetId())
 	data.Name = types.StringValue(subgraph.GetName())
 	data.Namespace = types.StringValue(subgraph.GetNamespace())
 	data.RoutingUrl = types.StringValue(subgraph.GetRoutingURL())
